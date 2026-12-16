@@ -90,6 +90,59 @@
   }
 }
 
+// Core's `.Post-footer a` mutes footer links, makes them inline-block and hides their icons. Undo that for the
+// answer's own content. `:where()` keeps these no more specific than core's rules, so hover styles still win.
+:where(.Post-footer .item-bestAnswerPost) .Post-body {
+  a {
+    color: var(--link-color);
+  }
+
+  // Not every link: some, like image links, rely on being inline-block.
+  a:where(:not([class])),
+  a:where(.UrlLink, .PostMention, .UserMention, .TagMention) {
+    display: inline;
+  }
+
+  a:where(.PostMention, .UserMention, .UrlLink--discussion) {
+    color: var(--control-color);
+  }
+
+  a:where(.TagMention) {
+    color: var(--tag-color);
+  }
+
+  a:where(.Button) {
+    color: var(--button-color);
+  }
+
+  a:where(.UrlLink--discussion, .Button) {
+    display: inline-flex;
+  }
+
+  a .icon {
+    display: inline-block;
+  }
+
+  // The footer also resizes and spaces icons.
+  :where(.PostMention, .TagMention) .icon {
+    font-size: inherit;
+  }
+
+  .UrlLink-postIcon {
+    font-size: 90%;
+  }
+
+  .UrlLink-postIcon,
+  .Button-icon {
+    margin-inline-end: 0;
+  }
+
+  // flarum/markdown hides links in unrevealed spoilers at the same specificity, and may load before this.
+  :where(span.spoiler) a {
+    color: transparent;
+  }
+}
+
 .UserCard-bestAnswerCount {
   .icon {
     margin-right: 5px;
