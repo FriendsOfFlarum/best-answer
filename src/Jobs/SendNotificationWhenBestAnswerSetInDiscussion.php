@@ -43,8 +43,7 @@ class SendNotificationWhenBestAnswerSetInDiscussion extends AbstractJob
 
         $bestAnswerAuthor = $this->getUserFromPost($this->discussion->best_answer_post_id);
 
-        // Send notification to the post author that has been awarded the best answer, except if the best answer was set by the author
-        if ($bestAnswerAuthor && $bestAnswerAuthor->id !== $this->actor->id) {
+        if ($bestAnswerAuthor && $bestAnswerAuthor->id !== $this->actor->id && $this->canSeeDiscussion($bestAnswerAuthor)) {
             $notifications->sync(new Notification\AwardedBestAnswerBlueprint($this->discussion, $this->actor), [$bestAnswerAuthor]);
         }
 
@@ -64,11 +63,19 @@ class SendNotificationWhenBestAnswerSetInDiscussion extends AbstractJob
 
         $recipients = User::whereIn('id', $commenters)
             ->whereNotIn('id', $exclude)
+            ->with('groups')
             ->get()
-            // Visibility scopers take a single user, so no one query can find every user who can see the discussion.
-            ->filter(fn (User $user) => Discussion::whereVisibleTo($user)->whereKey($this->discussion->id)->exists());
+            ->filter(fn (User $user) => $this->canSeeDiscussion($user));
 
         $notifications->sync(new Notification\BestAnswerSetInDiscussionBlueprint($this->discussion, $this->actor), $recipients->all());
+    }
+
+    /**
+     * Visibility scopers take a single user, so no one query can find every user who can see the discussion.
+     */
+    protected function canSeeDiscussion(User $user): bool
+    {
+        return Discussion::whereVisibleTo($user)->whereKey($this->discussion->id)->exists();
     }
 
     public function getUserFromPost(int $post_id): ?User

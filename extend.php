@@ -88,8 +88,25 @@ return [
         ->endpoint(Endpoint\Index::class, function (Endpoint\Index $endpoint) {
             return $endpoint
                 ->addDefaultInclude(['discussion.bestAnswerPost', 'discussion.bestAnswerUser', 'discussion.bestAnswerPost.user'])
-                // canSelectAsBestAnswer on each included answer reads its discussion's tags.
-                ->eagerLoad(['discussion.bestAnswerPost.user.groups', 'discussion.bestAnswerPost.discussion.tags', 'discussion.bestAnswerUser.groups']);
+                // canSelectAsBestAnswer on each post reads its discussion's tags.
+                ->eagerLoad(['discussion.tags'])
+                ->eagerLoadWhenIncluded([
+                    'discussion.bestAnswerPost'      => ['discussion.bestAnswerPost'],
+                    'discussion.bestAnswerPost.user' => ['discussion.bestAnswerPost.user.groups'],
+                    'discussion.bestAnswerUser'      => ['discussion.bestAnswerUser.groups'],
+                ])
+                ->beforeSerialization(function (Context $context, array $results) {
+                    // Core only points a listed post's own relations back at it, so each included answer would load its discussion again.
+                    foreach ($results['models'] as $post) {
+                        $discussion = $post->relationLoaded('discussion') ? $post->discussion : null;
+                        $answer = $discussion?->relationLoaded('bestAnswerPost') ? $discussion->bestAnswerPost : null;
+
+                        // Older versions allowed an answer from another discussion.
+                        if ($answer && $answer->discussion_id === $discussion->id) {
+                            $answer->setRelation('discussion', $discussion);
+                        }
+                    }
+                });
         }),
 
     (new Extend\ApiResource(Resource\UserResource::class))
