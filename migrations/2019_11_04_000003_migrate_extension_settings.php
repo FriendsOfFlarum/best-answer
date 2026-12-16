@@ -10,7 +10,6 @@
  */
 
 use Flarum\Group\Group;
-use Flarum\Group\Permission;
 use Illuminate\Database\Schema\Builder;
 
 $permissionKey = 'discussion.selectBestAnswerOwnDiscussion';
@@ -28,7 +27,8 @@ return [
         $permission = $db->table('group_permission')
             ->where('permission', 'discussion.selectBestAnswer');
 
-        if (!Permission::query()->where('permission', $permissionKey)->exists()) {
+        // Not through the model: Eloquent has no connection yet when the installer runs this.
+        if (!$db->table('group_permission')->where('permission', $permissionKey)->exists()) {
             if ($permission->exists()) {
                 $permission->update([
                     'permission' => $permissionKey,

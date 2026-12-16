@@ -82,18 +82,16 @@ class BestAnswerInDiscussionRecipientsTest extends TestCase
     }
 
     /**
-     * The asker (user 2) chooses user 3's reply.
-     *
-     * @return int[] the users told that a best answer was set
+     * @return int[] the users sent a notification of the given type
      */
-    protected function recipientsAfterChoosingAnAnswer(): array
+    protected function recipientsAfterChoosingAnAnswer(int $postId = 2, string $type = 'bestAnswerInDiscussion'): array
     {
         $response = $this->send(
             $this->request('PATCH', '/api/discussions/1', [
                 'json' => [
                     'data' => [
                         'relationships' => [
-                            'bestAnswerPost' => ['data' => ['type' => 'posts', 'id' => '2']],
+                            'bestAnswerPost' => ['data' => ['type' => 'posts', 'id' => (string) $postId]],
                         ],
                     ],
                 ],
@@ -104,7 +102,7 @@ class BestAnswerInDiscussionRecipientsTest extends TestCase
         $this->assertEquals(200, $response->getStatusCode());
 
         return $this->database()->table('notifications')
-            ->where('type', 'bestAnswerInDiscussion')
+            ->where('type', $type)
             ->where('subject_id', 1)
             ->where('is_deleted', false)
             ->orderBy('user_id')
@@ -141,5 +139,17 @@ class BestAnswerInDiscussionRecipientsTest extends TestCase
     public function a_user_whose_only_comment_is_private_is_not_notified()
     {
         $this->assertNotContains(8, $this->recipientsAfterChoosingAnAnswer());
+    }
+
+    #[Test]
+    public function the_author_of_the_chosen_answer_is_notified()
+    {
+        $this->assertSame([3], $this->recipientsAfterChoosingAnAnswer(2, 'awardedBestAnswer'));
+    }
+
+    #[Test]
+    public function an_author_who_can_no_longer_see_the_discussion_is_not_notified_that_their_answer_was_chosen()
+    {
+        $this->assertSame([], $this->recipientsAfterChoosingAnAnswer(6, 'awardedBestAnswer'));
     }
 }

@@ -9,7 +9,6 @@
  * file that was distributed with this source code.
  */
 
-use Flarum\Discussion\Discussion;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Schema\Builder;
 
@@ -27,7 +26,8 @@ return [
                 $table->boolean('best_answer_notified')->default(false);
             });
 
-            Discussion::query()->where('best_answer_notified', false)->update(['best_answer_notified' => 1]);
+            // Not through the model: Eloquent has no connection yet when the installer runs this.
+            $schema->getConnection()->table('discussions')->where('best_answer_notified', false)->update(['best_answer_notified' => true]);
         }
     },
     'down' => function (Builder $schema) {
