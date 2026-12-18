@@ -159,7 +159,8 @@ return [
                 ->broadcastModelEvent(
                     [BestAnswerSet::class, BestAnswerUnset::class],
                     fn (BestAnswerSet|BestAnswerUnset $event) => $event->discussion,
-                    fn (BestAnswerSet|BestAnswerUnset $event) => $event->actor,
+                    // Unsets with no acting user (deletes and hides outside the API) carry a Guest, which a queued job can't restore.
+                    fn (BestAnswerSet|BestAnswerUnset $event) => $event->actor->isGuest() ? null : $event->actor,
                     'bestAnswerEvent'
                 ),
         ]),

@@ -21,8 +21,7 @@ use Flarum\User\User;
 use PHPUnit\Framework\Attributes\Test;
 
 /**
- * A best answer that a moderator deletes afterwards stays the discussion's best
- * answer, but readers who can't see deleted posts mustn't receive it.
+ * A hidden best answer left by an older version mustn't reach readers who can't see deleted posts.
  */
 class DeletedBestAnswerVisibilityTest extends TestCase
 {

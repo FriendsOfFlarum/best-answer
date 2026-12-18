@@ -122,4 +122,23 @@ class RealtimeTest extends TestCase
 
         $this->assertEquals([['event' => 'bestAnswerEvent', 'discussion' => 1, 'actor' => 1]], $this->triggers());
     }
+
+    #[Test]
+    public function hiding_a_best_answer_without_an_actor_is_broadcast_without_one(): void
+    {
+        $this->setBestAnswer(2);
+        $this->pushed = [];
+
+        // e.g. an anti-spam extension hiding the post.
+        $post = Post::find(2);
+        $post->hide();
+        $post->save();
+
+        $this->assertEquals([['event' => 'bestAnswerEvent', 'discussion' => 1, 'actor' => null]], $this->triggers());
+
+        // Queues serialize jobs, which needs any model in them to be one that can be found again.
+        foreach ($this->pushed as $job) {
+            unserialize(serialize($job));
+        }
+    }
 }

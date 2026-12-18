@@ -23,11 +23,13 @@ use Illuminate\Contracts\Events\Dispatcher;
 
 /**
  * Deleting the best answer, or its discussion, unsets the best answer like removing it would:
- * counts, tags, notifications and the audit log all follow BestAnswerUnset.
+ * counts, tags, notifications and the audit log all follow BestAnswerUnset. So does hiding it.
  *
  * The API's Deleting events carry the acting user. Deletes outside the API (console commands, other
  * extensions) only fire Eloquent's model events, so those are handled too, with a guest as the actor.
  * Whichever runs first unsets the answer, so the other finds nothing left to do.
+ *
+ * Hides are handled through the model's hidden event alone, as only the API dispatches the Hidden event.
  */
 class UnsetBestAnswerOnDeletion
 {
@@ -43,6 +45,12 @@ class UnsetBestAnswerOnDeletion
         // Best answers are always comments, and model events are named after the concrete class.
         $events->listen('eloquent.deleting: '.CommentPost::class, fn (CommentPost $post) => $this->unsetForPost($post, new Guest()));
         $events->listen('eloquent.deleting: '.Discussion::class, fn (Discussion $discussion) => $this->unsetForDiscussion($discussion, new Guest()));
+        $events->listen('eloquent.hidden: '.CommentPost::class, function (CommentPost $post) {
+            // Most hidden posts aren't best answers, so only those load the user who hid them.
+            if ($post->discussion?->best_answer_post_id === $post->id) {
+                $this->unsetForPost($post, $post->hiddenUser ?? new Guest());
+            }
+        });
     }
 
     protected function unsetForPost(Post $post, User $actor): void
