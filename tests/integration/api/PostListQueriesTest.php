@@ -108,7 +108,7 @@ class PostListQueriesTest extends TestCase
     #[Test]
     public function a_hidden_best_answer_is_only_included_for_those_who_can_see_it()
     {
-        // Discussion 1's best answer, post 12, has been hidden by a moderator.
+        // A hidden best answer left by an older version.
         $this->prepareDatabase([
             Post::class => [
                 ['id' => 12, 'discussion_id' => 1, 'number' => 2, 'user_id' => 3, 'hidden_at' => Carbon::now(), 'hidden_user_id' => 1],
