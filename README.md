@@ -59,6 +59,8 @@ The permissions are in the **Participate** section of the **Permissions** page. 
 
 The select control isn't shown on hidden posts or on the first post of a discussion.
 
+Deleting the best answer, whether hidden with **Delete** or removed with **Delete Forever**, unsets it, as does deleting its discussion forever. Restoring a hidden post doesn't select it again. Hiding the discussion keeps its best answer.
+
 ### Solved/unsolved filter
 
 Turn on **Display Best Answer filter dropdown** to add a filter to the discussion list of each Q&A tag. It offers **All questions**, **Solved questions** and **Unsolved questions**.
