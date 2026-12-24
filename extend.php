@@ -24,6 +24,7 @@ use Flarum\Post\Filter\PostSearcher;
 use Flarum\Post\Post;
 use Flarum\Realtime\Extend\Realtime;
 use Flarum\Search\Database\DatabaseSearchDriver;
+use Flarum\Settings\Event\Reset as SettingsReset;
 use Flarum\Settings\Event\Saving as SettingsSaving;
 use Flarum\Tags\Api\Resource\TagResource;
 use Flarum\Tags\Tag;
@@ -66,7 +67,8 @@ return [
         ->subscribe(Listeners\RecalculateBestAnswerCounts::class)
         ->subscribe(Listeners\UpdateBestAnswerTags::class)
         ->subscribe(Listeners\UnsetBestAnswerOnDeletion::class)
-        ->listen(SettingsSaving::class, Listeners\SaveTagSettings::class),
+        ->listen(SettingsSaving::class, Listeners\SaveTagSettings::class)
+        ->listen(SettingsReset::class, [Listeners\SaveTagSettings::class, 'reset']),
 
     (new Extend\Notification())
         ->type(Notification\SelectBestAnswerBlueprint::class, ['alert', 'email'])
@@ -129,6 +131,12 @@ return [
         ->default('fof-best-answer.stop_overnight', false)
         ->default('fof-best-answer.store_log_output', false)
         ->default('fof-best-answer.enabled-tags', '[]')
+        ->default('fof-best-answer.remind-tags', '[]')
+        ->default('fof-best-answer.select_best_answer_tags', '[]')
+        ->default('fof-best-answer.select_best_answer_reminder_days', 0)
+        ->default('fof-best-answer.show_filter_dropdown', true)
+        ->default('fof-best-answer.show_max_lines', 0)
+        ->default('fof-best-answer.use_alternative_ui', false)
         ->default('fof-best-answer.discussion_sidebar_jump_button', false)
         ->serializeToForum('fof-best-answer.show_max_lines', 'fof-best-answer.show_max_lines', 'intVal'),
 

@@ -85,7 +85,17 @@ class DiscussionAttributes
 
                         $discussion->afterSave(function (Discussion $discussion) use ($actor, $previousPost) {
                             // A hard delete, so a later reminder arrives as a new notification (and email) rather than an un-hidden one.
-                            Notification::where('type', 'selectBestAnswer')->where('subject_id', $discussion->id)->delete();
+                            $reminders = Notification::query()
+                                ->where('type', SelectBestAnswerBlueprint::getType())
+                                ->where('subject_id', $discussion->id)
+                                ->toBase()
+                                ->useWritePdo()
+                                ->get(['id', 'user_id']);
+
+                            if ($reminders->isNotEmpty()) {
+                                Notification::query()->whereKey($reminders->pluck('id')->all())->delete();
+                                Notification::forgetCachedCounts($reminders->pluck('user_id')->all());
+                            }
 
                             if ($previousPost) {
                                 $this->bus->dispatch(new BestAnswerUnset($discussion, $previousPost, $actor));

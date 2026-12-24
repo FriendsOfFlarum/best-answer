@@ -5,6 +5,7 @@ import Post from 'flarum/common/models/Post';
 import User from 'flarum/common/models/User';
 import Model from 'flarum/common/Model';
 import deckColumns from './deck/deckColumns';
+import realtime from './realtime';
 
 export default [
   ...commonExtend,
@@ -22,4 +23,5 @@ export default [
     .attribute<boolean>('canSelectAsBestAnswer'),
 
   ...('flarum-deck' in flarum.extensions ? [deckColumns()] : []),
+  ...('flarum-realtime' in flarum.extensions ? [realtime()] : []),
 ];

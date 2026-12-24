@@ -12,6 +12,7 @@
 namespace FoF\BestAnswer\Listeners;
 
 use Flarum\Foundation\ValidationException;
+use Flarum\Settings\Event\Reset;
 use Flarum\Settings\Event\Saving;
 use Flarum\Tags\Tag;
 use Illuminate\Contracts\Validation\Factory;
@@ -37,6 +38,17 @@ class SaveTagSettings
         if ($enabledReminderIds !== null) {
             Tag::query()->whereIn('id', $enabledReminderIds)->update(['qna_reminders' => true]);
             Tag::query()->whereNotIn('id', $enabledReminderIds)->update(['qna_reminders' => false]);
+        }
+    }
+
+    public function reset(Reset $event): void
+    {
+        if (in_array('fof-best-answer.enabled-tags', $event->keys, true)) {
+            Tag::query()->update(['is_qna' => false]);
+        }
+
+        if (in_array('fof-best-answer.remind-tags', $event->keys, true)) {
+            Tag::query()->update(['qna_reminders' => false]);
         }
     }
 
