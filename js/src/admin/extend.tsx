@@ -6,47 +6,53 @@ export default [
   ...commonExtend,
 
   new Extend.Admin()
-    .customSetting(() => (
-      <div className="Form-group">
-        <h3>{app.translator.trans('fof-best-answer.admin.settings.label.tags')}</h3>
-        <p className="helpText">{app.translator.trans('fof-best-answer.admin.settings.tags_info')}</p>
-      </div>
-    ))
+    .section(
+      () => ({
+        id: 'tags',
+        icon: 'fas fa-tags',
+        label: app.translator.trans('fof-best-answer.admin.settings.label.tags'),
+        description: app.translator.trans('fof-best-answer.admin.settings.tags_info'),
+      }),
+      30
+    )
+    .section(
+      () => ({
+        id: 'display',
+        icon: 'fas fa-eye',
+        label: app.translator.trans('fof-best-answer.admin.settings.label.display'),
+        description: app.translator.trans('fof-best-answer.admin.settings.label.display_notice'),
+      }),
+      20
+    )
+    .section(
+      () => ({
+        id: 'reminders',
+        icon: 'fas fa-bell',
+        label: app.translator.trans('fof-best-answer.admin.settings.label.reminders'),
+        description: [
+          app.translator.trans('fof-best-answer.admin.settings.label.reminders_notice'),
+          ' ',
+          <a href="https://docs.flarum.org/console/#schedule" target="_blank">
+            {app.translator.trans('fof-best-answer.admin.settings.documentation')}
+          </a>,
+        ],
+      }),
+      10
+    )
     .setting(() => ({
       type: 'flarum-tags.select-tags',
       setting: 'fof-best-answer.enabled-tags',
+      section: 'tags',
       label: app.translator.trans('fof-best-answer.admin.settings.enabled_tags_label'),
       help: app.translator.trans('fof-best-answer.admin.settings.enabled_tags_help'),
       options: {
         requireParentTag: false,
       },
     }))
-    .customSetting(() => (
-      <div className="Form-group">
-        <h3>{app.translator.trans('fof-best-answer.admin.settings.label.general')}</h3>
-      </div>
-    ))
-    .setting(() => ({
-      type: 'boolean',
-      setting: 'fof-best-answer.use_alternative_ui',
-      label: app.translator.trans('fof-best-answer.admin.settings.use_alt_ui'),
-      help: app.translator.trans('fof-best-answer.admin.settings.use_alt_ui_help'),
-    }))
-    .setting(() => ({
-      type: 'boolean',
-      setting: 'fof-best-answer.show_filter_dropdown',
-      label: app.translator.trans('fof-best-answer.admin.settings.show_filter_label'),
-      help: app.translator.trans('fof-best-answer.admin.settings.show_filter_help'),
-    }))
-    .setting(() => ({
-      type: 'number',
-      setting: 'fof-best-answer.show_max_lines',
-      label: app.translator.trans('fof-best-answer.admin.settings.show_max_lines_label'),
-      help: app.translator.trans('fof-best-answer.admin.settings.show_max_lines_help'),
-    }))
     .setting(() => ({
       type: 'flarum-tags.select-tags',
       setting: 'fof-best-answer.select_best_answer_tags',
+      section: 'tags',
       label: app.translator.trans('fof-best-answer.admin.settings.select_best_answer_tags_label'),
       help: app.translator.trans('fof-best-answer.admin.settings.select_best_answer_tags_help'),
       options: {
@@ -60,24 +66,36 @@ export default [
     }))
     .setting(() => ({
       type: 'boolean',
+      setting: 'fof-best-answer.use_alternative_ui',
+      section: 'display',
+      label: app.translator.trans('fof-best-answer.admin.settings.use_alt_ui'),
+      help: app.translator.trans('fof-best-answer.admin.settings.use_alt_ui_help'),
+    }))
+    .setting(() => ({
+      type: 'boolean',
+      setting: 'fof-best-answer.show_filter_dropdown',
+      section: 'display',
+      label: app.translator.trans('fof-best-answer.admin.settings.show_filter_label'),
+      help: app.translator.trans('fof-best-answer.admin.settings.show_filter_help'),
+    }))
+    .setting(() => ({
+      type: 'number',
+      setting: 'fof-best-answer.show_max_lines',
+      section: 'display',
+      label: app.translator.trans('fof-best-answer.admin.settings.show_max_lines_label'),
+      help: app.translator.trans('fof-best-answer.admin.settings.show_max_lines_help'),
+    }))
+    .setting(() => ({
+      type: 'boolean',
       setting: 'fof-best-answer.discussion_sidebar_jump_button',
+      section: 'display',
       label: app.translator.trans('fof-best-answer.admin.settings.discussion_sidebar_jump_button'),
       help: app.translator.trans('fof-best-answer.admin.settings.discussion_sidebar_jump_button_help'),
     }))
-    .customSetting(() => (
-      <div className="Form-group">
-        <h3>{app.translator.trans('fof-best-answer.admin.settings.label.reminders')}</h3>
-        <p className="helpText">
-          {app.translator.trans('fof-best-answer.admin.settings.label.reminders_notice')}{' '}
-          <a href="https://docs.flarum.org/console/#schedule" target="_blank">
-            {app.translator.trans('fof-best-answer.admin.settings.documentation')}
-          </a>
-        </p>
-      </div>
-    ))
     .setting(() => ({
       type: 'number',
       setting: 'fof-best-answer.select_best_answer_reminder_days',
+      section: 'reminders',
       label: app.translator.trans('fof-best-answer.admin.settings.select_best_answer_reminder_days'),
       help: app.translator.trans('fof-best-answer.admin.settings.select_best_answer_reminder_days_help'),
       placeholder: '0',
@@ -86,6 +104,7 @@ export default [
     .setting(() => ({
       type: 'flarum-tags.select-tags',
       setting: 'fof-best-answer.remind-tags',
+      section: 'reminders',
       label: app.translator.trans('fof-best-answer.admin.settings.remind_tags_label'),
       help: app.translator.trans('fof-best-answer.admin.settings.remind_tags_help'),
       options: {
@@ -95,12 +114,14 @@ export default [
     .setting(() => ({
       type: 'boolean',
       setting: 'fof-best-answer.stop_overnight',
+      section: 'reminders',
       label: app.translator.trans('fof-best-answer.admin.settings.schedule_stop_overnight'),
       help: app.translator.trans('fof-best-answer.admin.settings.schedule_stop_overnight_help'),
     }))
     .setting(() => ({
       type: 'boolean',
       setting: 'fof-best-answer.store_log_output',
+      section: 'reminders',
       label: app.translator.trans('fof-best-answer.admin.settings.schedule_log_output'),
       help: app.translator.trans('fof-best-answer.admin.settings.schedule_log_output_help'),
     }))

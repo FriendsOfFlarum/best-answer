@@ -16,13 +16,14 @@ A [Flarum](https://flarum.org) extension. Mark a post as the best answer in a di
 
 ## Requirements
 
-- Flarum 2.x
+- Flarum 2.1 or later
 - [flarum/tags](https://packagist.org/packages/flarum/tags)
 
 These extensions are optional. When one is enabled, Best Answer adds:
 
 - [flarum/audit](https://packagist.org/packages/flarum/audit): an audit log entry when a best answer is set or unset.
 - [flarum/deck](https://packagist.org/packages/flarum/deck): **Unsolved questions** and **Best answers** columns. With flarum/realtime they follow best answers being set and removed as it happens.
+- [flarum/mcp](https://packagist.org/packages/flarum/mcp): instructions that tell AI assistants how to find questions, and how to set and remove best answers for users who may.
 - [flarum/realtime](https://packagist.org/packages/flarum/realtime): open discussions update as soon as a best answer is set or unset, through a live `bestAnswerEvent` broadcast.
 - [fof/user-directory](https://packagist.org/packages/fof/user-directory): "Most best answers" and "Least best answers" sort options in the user directory.
 - [ianm/level-ranks](https://packagist.org/packages/ianm/level-ranks): extra spacing beside the best answer label in post headers.

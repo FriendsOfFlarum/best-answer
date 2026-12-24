@@ -7,7 +7,8 @@ fof-best-answer:
     settings:
       label:
         tags: Best Answer Tags
-        general: General
+        display: Display
+        display_notice: How best answers appear in discussions and discussion lists.
         reminders: Reminders
         reminders_notice: Reminders ask a discussion's author to select a best answer. They are sent by a task that runs every hour, so the Flarum scheduler must be set up.
       show_max_lines_label: Max lines to show in post preview
@@ -30,7 +31,7 @@ fof-best-answer:
       remind_tags_label: Reminder Tags
       remind_tags_help: Only discussions in these tags are reminded. A discussion must also be in one of the Enabled Tags.
       tags_info: |
-        When a tag is Best Answer enabled, assign permissions to each user group that may set answers (own discussion, any discussion). Permissions may be assigned globally (for any Best Answer anabled tag), or on a per tag basis.
+        When a tag is Best Answer enabled, assign permissions to each user group that may set answers (own discussion, any discussion). Permissions may be assigned globally (for any Best Answer enabled tag), or on a per tag basis.
       discussion_sidebar_jump_button: Display jump to Best Answer button in discussion sidebar
       discussion_sidebar_jump_button_help: Adds a button to the discussion sidebar which jumps to the Best Answer in the stream of posts.
   forum:
