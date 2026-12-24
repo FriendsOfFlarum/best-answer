@@ -13,6 +13,7 @@ declare module 'flarum/common/models/Discussion' {
   export default interface Discussion {
     /** The best answer post's id, or false when there is none. */
     hasBestAnswer(): number | false;
+    canSelectBestAnswer(): boolean;
     bestAnswerPost(): Post | false;
     bestAnswerUser(): User | false;
     bestAnswerSetAt(): Date | null;
