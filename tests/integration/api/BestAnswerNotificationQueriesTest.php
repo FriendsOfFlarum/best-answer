@@ -29,14 +29,20 @@ class BestAnswerNotificationQueriesTest extends TestCase
 
         $this->extension('flarum-tags', 'fof-best-answer');
 
-        // Each replier is checked for visibility on their own, so more of them would trip the repeated query detection.
+        // Each replier who wants the notification is checked for visibility on their own, so more of them would trip the repeated query detection.
         $users = $posts = [];
 
         foreach (range(3, 5) as $userId) {
-            $users[] = ['id' => $userId, 'username' => "replier$userId", 'email' => "replier$userId@machine.local"];
+            $users[] = ['id' => $userId, 'username' => "replier$userId", 'email' => "replier$userId@machine.local", 'preferences' => ['notify_bestAnswerInDiscussion_alert' => true]];
         }
 
-        foreach ([1 => 4, 2 => 5] as $discussionId => $lastReplier) {
+        // Discussion 3 has the same replies as discussion 2, and twenty from users with the notification off, the default.
+        foreach (range(10, 29) as $userId) {
+            $users[] = ['id' => $userId, 'username' => "muted$userId", 'email' => "muted$userId@machine.local"];
+            $posts[] = ['id' => 300 + $userId, 'discussion_id' => 3, 'number' => $userId, 'user_id' => $userId];
+        }
+
+        foreach ([1 => 4, 2 => 5, 3 => 5] as $discussionId => $lastReplier) {
             $posts[] = ['id' => $discussionId * 100 + 1, 'discussion_id' => $discussionId, 'number' => 1, 'user_id' => 2];
 
             foreach (range(3, $lastReplier) as $userId) {
@@ -50,16 +56,21 @@ class BestAnswerNotificationQueriesTest extends TestCase
             Discussion::class => [
                 ['id' => 1, 'user_id' => 2, 'comment_count' => 3],
                 ['id' => 2, 'user_id' => 2, 'comment_count' => 4],
+                ['id' => 3, 'user_id' => 2, 'comment_count' => 24],
             ],
             Post::class      => $posts,
             'discussion_tag' => [
                 ['discussion_id' => 1, 'tag_id' => 1],
                 ['discussion_id' => 2, 'tag_id' => 1],
+                ['discussion_id' => 3, 'tag_id' => 1],
             ],
         ]);
     }
 
-    protected function groupQueriesWhenChoosing(int $discussionId, int $postId): int
+    /**
+     * @return string[]
+     */
+    protected function queriesWhenChoosing(int $discussionId, int $postId): array
     {
         $this->app();
         $this->database()->flushQueryLog();
@@ -72,15 +83,29 @@ class BestAnswerNotificationQueriesTest extends TestCase
 
         $this->assertEquals(200, $response->getStatusCode());
 
-        $queries = array_filter($this->database()->getQueryLog(), fn (array $query) => str_contains($query['query'], 'group_user'));
+        $queries = array_column($this->database()->getQueryLog(), 'query');
         $this->database()->disableQueryLog();
 
-        return count($queries);
+        return $queries;
+    }
+
+    protected function groupQueriesWhenChoosing(int $discussionId, int $postId): int
+    {
+        return count(array_filter($this->queriesWhenChoosing($discussionId, $postId), fn (string $sql) => str_contains($sql, 'group_user')));
     }
 
     #[Test]
     public function commenters_groups_are_not_loaded_one_by_one()
     {
         $this->assertSame($this->groupQueriesWhenChoosing(1, 103), $this->groupQueriesWhenChoosing(2, 203));
+    }
+
+    #[Test]
+    public function commenters_with_the_notification_off_cost_no_queries()
+    {
+        // The first request also pays for booting the actor and permissions.
+        $this->queriesWhenChoosing(1, 103);
+
+        $this->assertCount(count($this->queriesWhenChoosing(2, 203)), $this->queriesWhenChoosing(3, 303));
     }
 }

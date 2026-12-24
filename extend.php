@@ -61,7 +61,9 @@ return [
         ->cast('qna_reminders', 'boolean'),
 
     (new Extend\Model(User::class))
-        ->cast('best_answer_count', 'int'),
+        ->cast('best_answer_count', 'int')
+        // Existing users start as NULL, which means not calculated yet.
+        ->default('best_answer_count', 0),
 
     (new Extend\Event())
         ->listen(BestAnswerSet::class, Listeners\QueueNotificationJobs::class)
@@ -167,6 +169,10 @@ return [
         ->whenExtensionEnabled('flarum-mcp', fn () => [
             (new Mcp())
                 ->instructions(new BestAnswerInstructions()),
+        ])
+        ->whenExtensionEnabled('flarum-mentions', fn () => [
+            (new Extend\ApiResource(Resource\PostResource::class))
+                ->endpoint(Endpoint\Index::class, fn (Endpoint\Index $endpoint) => $endpoint->beforeSerialization((new Api\LoadMentionsInBestAnswers())(...))),
         ])
         ->whenExtensionEnabled('flarum-realtime', fn () => [
             (new Realtime())

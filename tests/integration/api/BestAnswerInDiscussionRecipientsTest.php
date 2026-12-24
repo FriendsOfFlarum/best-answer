@@ -34,16 +34,19 @@ class BestAnswerInDiscussionRecipientsTest extends TestCase
         // The discussion is in a restricted Q&A tag that only the Experts group (5) can see.
         // User 2 asks and user 3 answers. User 4 replies. User 5 only renamed the discussion.
         // User 6's only reply is hidden. User 7 replied but has since left the Experts group.
-        // User 8's only reply is private, e.g. still awaiting approval.
+        // User 8's only reply is private, e.g. still awaiting approval. User 9 replied but left this notification off, the default.
+        $wantsNotification = ['notify_bestAnswerInDiscussion_alert' => true];
+
         $this->prepareDatabase([
             User::class => [
                 $this->normalUser(),
                 ['id' => 3, 'username' => 'answerer', 'email' => 'answerer@machine.local'],
-                ['id' => 4, 'username' => 'replier', 'email' => 'replier@machine.local'],
-                ['id' => 5, 'username' => 'renamer', 'email' => 'renamer@machine.local'],
-                ['id' => 6, 'username' => 'hidden_replier', 'email' => 'hidden_replier@machine.local'],
-                ['id' => 7, 'username' => 'former_expert', 'email' => 'former_expert@machine.local'],
-                ['id' => 8, 'username' => 'unapproved_replier', 'email' => 'unapproved_replier@machine.local'],
+                ['id' => 4, 'username' => 'replier', 'email' => 'replier@machine.local', 'preferences' => $wantsNotification],
+                ['id' => 5, 'username' => 'renamer', 'email' => 'renamer@machine.local', 'preferences' => $wantsNotification],
+                ['id' => 6, 'username' => 'hidden_replier', 'email' => 'hidden_replier@machine.local', 'preferences' => $wantsNotification],
+                ['id' => 7, 'username' => 'former_expert', 'email' => 'former_expert@machine.local', 'preferences' => $wantsNotification],
+                ['id' => 8, 'username' => 'unapproved_replier', 'email' => 'unapproved_replier@machine.local', 'preferences' => $wantsNotification],
+                ['id' => 9, 'username' => 'muted_replier', 'email' => 'muted_replier@machine.local'],
             ],
             Group::class => [
                 ['id' => 5, 'name_singular' => 'Expert', 'name_plural' => 'Experts'],
@@ -55,6 +58,7 @@ class BestAnswerInDiscussionRecipientsTest extends TestCase
                 ['user_id' => 5, 'group_id' => 5],
                 ['user_id' => 6, 'group_id' => 5],
                 ['user_id' => 8, 'group_id' => 5],
+                ['user_id' => 9, 'group_id' => 5],
             ],
             'group_permission' => [
                 ['group_id' => 5, 'permission' => 'tag1.viewForum'],
@@ -74,6 +78,7 @@ class BestAnswerInDiscussionRecipientsTest extends TestCase
                 ['id' => 5, 'discussion_id' => 1, 'number' => 5, 'user_id' => 6, 'hidden_at' => Carbon::now(), 'hidden_user_id' => 1],
                 ['id' => 6, 'discussion_id' => 1, 'number' => 6, 'user_id' => 7],
                 ['id' => 7, 'discussion_id' => 1, 'number' => 7, 'user_id' => 8, 'is_private' => true],
+                ['id' => 8, 'discussion_id' => 1, 'number' => 8, 'user_id' => 9],
             ],
             'discussion_tag' => [
                 ['discussion_id' => 1, 'tag_id' => 1],
@@ -115,6 +120,22 @@ class BestAnswerInDiscussionRecipientsTest extends TestCase
     public function a_commenter_who_can_see_the_discussion_is_notified()
     {
         $this->assertContains(4, $this->recipientsAfterChoosingAnAnswer());
+    }
+
+    #[Test]
+    public function a_commenter_who_only_wants_the_email_is_notified()
+    {
+        $this->app();
+        $this->database()->table('users')->update(['preferences' => null]);
+        $this->database()->table('users')->where('id', 9)->update(['preferences' => json_encode(['notify_bestAnswerInDiscussion_email' => true])]);
+
+        $this->assertContains(9, $this->recipientsAfterChoosingAnAnswer());
+    }
+
+    #[Test]
+    public function a_commenter_who_turned_the_notification_off_is_not_notified()
+    {
+        $this->assertNotContains(9, $this->recipientsAfterChoosingAnAnswer());
     }
 
     #[Test]

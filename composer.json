@@ -52,6 +52,7 @@
                 "flarum/audit",
                 "flarum/deck",
                 "flarum/mcp",
+                "flarum/mentions",
                 "flarum/realtime",
                 "fof/user-directory",
                 "ianm/level-ranks"
@@ -97,7 +98,8 @@
         "flarum/audit": "^2.1.0",
         "flarum/realtime": "^2.1.0",
         "flarum/deck": "^2.1.0",
-        "flarum/mcp": "^2.1.0"
+        "flarum/mcp": "^2.1.0",
+        "flarum/mentions": "^2.1.0"
     },
     "autoload-dev": {
         "psr-4": {

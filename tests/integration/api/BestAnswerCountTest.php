@@ -90,6 +90,50 @@ class BestAnswerCountTest extends TestCase
     }
 
     #[Test]
+    public function uncalculated_counts_are_calculated_together_when_listing_users()
+    {
+        $this->seed(null);
+
+        $users = [];
+        foreach (range(10, 17) as $id) {
+            $users[] = ['id' => $id, 'username' => "member$id", 'email' => "member$id@machine.local", 'best_answer_count' => null];
+        }
+        $this->prepareDatabase([User::class => $users]);
+
+        $this->app();
+        $this->database()->enableQueryLog();
+        $response = $this->send($this->request('GET', '/api/users', ['authenticatedAs' => 1]));
+        $queries = array_column($this->database()->getQueryLog(), 'query');
+        $this->database()->disableQueryLog();
+
+        $counts = array_column(array_column(json_decode($response->getBody()->getContents(), true)['data'], 'attributes'), 'bestAnswerCount', 'username');
+
+        $this->assertSame(0, $counts['member10']);
+        $this->assertSame(0, $counts['member17']);
+        $this->assertSame(1, array_sum($counts));
+        $this->assertSame(0, $this->database()->table('users')->whereNull('best_answer_count')->count());
+
+        $this->assertCount(1, array_filter($queries, fn (string $sql) => str_contains($sql, 'best_answer_post_id')));
+        // One for the users without best answers, one for those with one.
+        $this->assertCount(2, array_filter($queries, fn (string $sql) => str_starts_with($sql, 'update') && str_contains($sql, 'best_answer_count')));
+    }
+
+    #[Test]
+    public function a_new_user_starts_with_no_best_answers()
+    {
+        $this->seed(0);
+        $this->app();
+
+        $user = new User();
+        $user->username = 'newcomer';
+        $user->email = 'newcomer@machine.local';
+        $user->password = 'too-obscure';
+        $user->save();
+
+        $this->assertSame(0, User::find($user->id)->best_answer_count);
+    }
+
+    #[Test]
     public function deleting_a_best_answer_post_never_makes_the_count_negative()
     {
         $this->seed(0);
