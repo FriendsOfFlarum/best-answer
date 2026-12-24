@@ -20,6 +20,7 @@ use Flarum\Audit\Extend\Audit;
 use Flarum\Discussion\Discussion;
 use Flarum\Discussion\Search\DiscussionSearcher;
 use Flarum\Extend;
+use Flarum\Mcp\Extend\Mcp;
 use Flarum\Post\Filter\PostSearcher;
 use Flarum\Post\Post;
 use Flarum\Realtime\Extend\Realtime;
@@ -31,6 +32,7 @@ use Flarum\Tags\Tag;
 use Flarum\User\User;
 use FoF\BestAnswer\Events\BestAnswerSet;
 use FoF\BestAnswer\Events\BestAnswerUnset;
+use FoF\BestAnswer\Mcp\BestAnswerInstructions;
 
 return [
     (new Extend\Frontend('forum'))
@@ -163,6 +165,10 @@ return [
                     'discussion_id' => $event->discussion->id,
                     'post_id'       => $event->post->id,
                 ]),
+        ])
+        ->whenExtensionEnabled('flarum-mcp', fn () => [
+            (new Mcp())
+                ->instructions(new BestAnswerInstructions()),
         ])
         ->whenExtensionEnabled('flarum-mentions', fn () => [
             (new Extend\ApiResource(Resource\PostResource::class))
