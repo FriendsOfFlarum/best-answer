@@ -60,6 +60,7 @@ class SetBestAnswerPermissionsTest extends TestCase
                 ['id' => 8, 'discussion_id' => 4, 'number' => 1, 'user_id' => 3],
                 ['id' => 9, 'discussion_id' => 4, 'number' => 2, 'user_id' => 2],
                 ['id' => 10, 'discussion_id' => 1, 'number' => 4, 'user_id' => 3, 'type' => 'discussionRenamed', 'content' => json_encode(['Old title', 'New title'])],
+                ['id' => 11, 'discussion_id' => 1, 'number' => 5, 'user_id' => 3, 'is_private' => true],
             ],
             'discussion_tag' => [
                 ['discussion_id' => 1, 'tag_id' => 1],
@@ -188,5 +189,23 @@ class SetBestAnswerPermissionsTest extends TestCase
 
             $this->assertFalse(json_decode($response->getBody()->getContents(), true)['data']['attributes']['canSelectAsBestAnswer'], "Post $postId");
         }
+    }
+
+    #[Test]
+    public function a_private_post_cannot_be_chosen_even_by_someone_who_can_see_it()
+    {
+        $this->extend(
+            (new Extend\ModelVisibility(Post::class))
+                ->scope(fn (User $actor, Builder $query) => $query->whereRaw('1 = 1'), 'viewPrivate')
+        );
+
+        $post = $this->send($this->request('GET', '/api/posts/11', ['authenticatedAs' => 2]));
+        $this->assertEquals(200, $post->getStatusCode());
+        $this->assertFalse(json_decode($post->getBody()->getContents(), true)['data']['attributes']['canSelectAsBestAnswer']);
+
+        $response = $this->setBestAnswer(1, 11, 2);
+
+        $this->assertEquals(403, $response->getStatusCode());
+        $this->assertNoBestAnswer(1);
     }
 }

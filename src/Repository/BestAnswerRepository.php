@@ -32,8 +32,8 @@ class BestAnswerRepository
 
     public function canSelectPostAsBestAnswer(User $user, Post $post): bool
     {
-        // Only replies can be answers, and a hidden one can't be; the forum never offers either.
-        if ($post->type !== CommentPost::$type || $post->number === 1 || $post->hidden_at !== null || !$this->canSelectBestAnswer($user, $post->discussion)) {
+        // Only replies everyone in the discussion can see can be answers: not hidden or private ones.
+        if ($post->type !== CommentPost::$type || $post->number === 1 || $post->hidden_at !== null || $post->is_private || !$this->canSelectBestAnswer($user, $post->discussion)) {
             return false;
         }
 
