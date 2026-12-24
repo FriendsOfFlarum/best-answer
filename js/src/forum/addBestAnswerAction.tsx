@@ -46,8 +46,8 @@ export default function addBestAnswerAction() {
       .then(() => {
         if (!isBestAnswer) {
           if (discussion.data.relationships) {
-            delete discussion.data.relationships.bestAnswerPost;
-            delete discussion.data.relationships.bestAnswerUser;
+            // Emptied, not deleted: after a failed save, core only restores relationships that were present before it.
+            Object.assign(discussion.data.relationships, { bestAnswerPost: { data: null }, bestAnswerUser: { data: null } });
           }
         }
 
