@@ -57,7 +57,7 @@ The permissions are in the **Participate** section of the **Permissions** page. 
 | Select Best Answer (not own Discussion) | Set or remove the best answer in discussions started by others. |
 | Select own post as Best Answer | Select one of their own posts. They also need one of the two permissions above. |
 
-The select control isn't shown on hidden posts or on the first post of a discussion.
+The select control isn't shown on hidden posts, on replies awaiting approval or on the first post of a discussion.
 
 Deleting the best answer, whether hidden with **Delete** or removed with **Delete Forever**, unsets it, as does deleting its discussion forever. Restoring a hidden post doesn't select it again. Hiding the discussion keeps its best answer.
 

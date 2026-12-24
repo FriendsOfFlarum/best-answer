@@ -9,14 +9,19 @@ import Post from 'flarum/common/models/Post';
 import extractText from 'flarum/common/utils/extractText';
 
 export default function addBestAnswerAction() {
-  const ineligible = (discussion: Discussion, post: Post) => {
-    return post.isHidden() || post.number() === 1 || !post.canSelectAsBestAnswer() || !app.session.user;
-  };
-
   const isThisBestAnswer = (discussion: Discussion, post: Post): boolean => {
     const bAPost = discussion.bestAnswerPost?.();
     const hasBestAnswer = !!discussion.hasBestAnswer();
     return hasBestAnswer && !!bAPost && bAPost.id?.() === post.id();
+  };
+
+  const ineligible = (discussion: Discussion, post: Post) => {
+    if (!app.session.user) return true;
+
+    // Removing the best answer only takes permission in the discussion, even if the post can't be selected any more.
+    if (isThisBestAnswer(discussion, post)) return !discussion.canSelectBestAnswer();
+
+    return post.isHidden() || post.number() === 1 || !post.canSelectAsBestAnswer();
   };
 
   const actionLabel = (isBestAnswer: boolean): string => {
