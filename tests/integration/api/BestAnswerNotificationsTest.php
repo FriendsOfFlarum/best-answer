@@ -35,10 +35,10 @@ class BestAnswerNotificationsTest extends TestCase
         // User 2 asks, user 3 answers, user 4 also replies, user 5 never takes part.
         $this->prepareDatabase([
             User::class => [
-                $this->normalUser(),
-                ['id' => 3, 'username' => 'answerer', 'email' => 'answerer@machine.local'],
-                ['id' => 4, 'username' => 'replier', 'email' => 'replier@machine.local'],
-                ['id' => 5, 'username' => 'bystander', 'email' => 'bystander@machine.local'],
+                ['preferences' => ['notify_bestAnswerInDiscussion_alert' => true]] + $this->normalUser(),
+                ['id' => 3, 'username' => 'answerer', 'email' => 'answerer@machine.local', 'preferences' => ['notify_bestAnswerInDiscussion_alert' => true]],
+                ['id' => 4, 'username' => 'replier', 'email' => 'replier@machine.local', 'preferences' => ['notify_bestAnswerInDiscussion_alert' => true]],
+                ['id' => 5, 'username' => 'bystander', 'email' => 'bystander@machine.local', 'preferences' => ['notify_bestAnswerInDiscussion_alert' => true]],
             ],
             Tag::class => [
                 ['id' => 1, 'is_qna' => true],

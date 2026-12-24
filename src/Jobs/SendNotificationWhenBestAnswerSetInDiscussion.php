@@ -65,9 +65,21 @@ class SendNotificationWhenBestAnswerSetInDiscussion extends AbstractJob
             ->whereNotIn('id', $exclude)
             ->with('groups')
             ->get()
-            ->filter(fn (User $user) => $this->canSeeDiscussion($user));
+            // Off by default, so most commenters are ruled out without a visibility query each.
+            ->filter(fn (User $user) => $this->wantsNotification($user, Notification\BestAnswerSetInDiscussionBlueprint::getType()) && $this->canSeeDiscussion($user));
 
         $notifications->sync(new Notification\BestAnswerSetInDiscussionBlueprint($this->discussion, $this->actor), $recipients->all());
+    }
+
+    protected function wantsNotification(User $user, string $type): bool
+    {
+        foreach (array_keys(NotificationSyncer::getNotificationDrivers()) as $channel) {
+            if ($user->getPreference(User::getNotificationPreferenceKey($type, $channel))) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
