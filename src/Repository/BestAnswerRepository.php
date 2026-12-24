@@ -66,29 +66,39 @@ class BestAnswerRepository
     }
 
     /**
-     * Calculate the number of best answers for a user.
-     * This is used when `best_answer_count` is `null` on the user, usually because either the user
-     * has not already been awarded any best answers, or the extension was updated to include this feature
-     * and the user has not yet been serialized.
-     *
-     * @param User $user
-     *
-     * @return int
+     * Calculate the number of best answers for a user, and store it.
      */
     public function calculateBestAnswersForUser(User $user): int
     {
-        $count = Discussion::whereNotNull('best_answer_post_id')
-            ->leftJoin('posts', 'posts.id', '=', 'discussions.best_answer_post_id')
-            ->where('posts.user_id', $user->id)
-            ->count();
+        return $this->calculateBestAnswersForUsers([$user->id])[$user->id];
+    }
 
-        // Use a standalone query and not attribute update+save because otherwise data added by extensions
-        // with Extend\ApiController::prepareDataForSerialization() ends up being added to the SQL UPDATE clause,
-        // and breaks Flarum since those are often not real columns
-        $user->newQuery()
-            ->where('id', $user->id)
-            ->update(['best_answer_count' => $count]);
+    /**
+     * Calculate the number of best answers for each of these users, and store them.
+     *
+     * @param int[] $userIds
+     *
+     * @return array<int, int> counts by user ID
+     */
+    public function calculateBestAnswersForUsers(array $userIds): array
+    {
+        $counts = Discussion::query()
+            ->whereNotNull('best_answer_post_id')
+            ->join('posts', 'posts.id', '=', 'discussions.best_answer_post_id')
+            ->whereIn('posts.user_id', $userIds)
+            ->groupBy('posts.user_id')
+            ->select('posts.user_id')
+            ->selectRaw('count(*) as best_answers')
+            ->pluck('best_answers', 'user_id')
+            ->map(fn (mixed $count) => (int) $count)
+            ->all() + array_fill_keys($userIds, 0);
 
-        return $count;
+        // Written with standalone queries, as saving the models could write attributes other extensions
+        // added to them that aren't columns.
+        foreach (array_unique($counts) as $count) {
+            User::query()->whereIn('id', array_keys($counts, $count, true))->update(['best_answer_count' => $count]);
+        }
+
+        return $counts;
     }
 }
