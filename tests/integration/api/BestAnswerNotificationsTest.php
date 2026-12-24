@@ -151,4 +151,33 @@ class BestAnswerNotificationsTest extends TestCase
         $this->assertSame([], $this->recipientsOf('awardedBestAnswer'));
         $this->assertSame([], $this->recipientsOf('bestAnswerInDiscussion'));
     }
+
+    /**
+     * Read through the API, which caches it.
+     */
+    protected function unreadCountOf(int $userId): int
+    {
+        $response = $this->send($this->request('GET', "/api/users/$userId", ['authenticatedAs' => $userId]));
+
+        return json_decode($response->getBody()->getContents(), true)['data']['attributes']['unreadNotificationCount'];
+    }
+
+    #[Test]
+    public function the_unread_count_drops_when_the_best_answer_is_removed()
+    {
+        $this->selectBestAnswer('2');
+        $this->assertSame(1, $this->unreadCountOf(3));
+
+        $this->selectBestAnswer(null);
+        $this->assertSame(0, $this->unreadCountOf(3));
+    }
+
+    #[Test]
+    public function the_unread_count_drops_when_choosing_a_best_answer_removes_the_reminder()
+    {
+        $this->assertSame(1, $this->unreadCountOf(2));
+
+        $this->selectBestAnswer();
+        $this->assertSame(0, $this->unreadCountOf(2));
+    }
 }

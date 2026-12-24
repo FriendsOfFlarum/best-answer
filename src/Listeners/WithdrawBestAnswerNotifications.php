@@ -21,9 +21,19 @@ class WithdrawBestAnswerNotifications
     public function handle(BestAnswerUnset $event): void
     {
         // Matched by type and discussion rather than blueprint, so it doesn't matter who chose the answer.
-        Notification::query()
+        $notifications = Notification::query()
             ->whereIn('type', [AwardedBestAnswerBlueprint::getType(), BestAnswerSetInDiscussionBlueprint::getType()])
             ->where('subject_id', $event->discussion->id)
-            ->update(['is_deleted' => true]);
+            ->where('is_deleted', false)
+            ->toBase()
+            ->useWritePdo()
+            ->get(['id', 'user_id']);
+
+        if ($notifications->isEmpty()) {
+            return;
+        }
+
+        Notification::query()->whereKey($notifications->pluck('id')->all())->update(['is_deleted' => true]);
+        Notification::forgetCachedCounts($notifications->pluck('user_id')->all());
     }
 }

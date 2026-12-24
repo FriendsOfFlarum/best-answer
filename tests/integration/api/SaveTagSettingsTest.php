@@ -72,4 +72,35 @@ class SaveTagSettingsTest extends TestCase
             '3' => [true, true],
         ], $this->tagFlags());
     }
+
+    #[Test]
+    public function resetting_the_tag_settings_clears_qna_and_reminder_flags()
+    {
+        $this->resetSettings(['fof-best-answer.enabled-tags', 'fof-best-answer.remind-tags']);
+
+        $this->assertSame([false, false], $this->tagFlags()['1']);
+    }
+
+    #[Test]
+    public function resetting_one_tag_setting_leaves_the_other_flag_alone()
+    {
+        $this->resetSettings(['fof-best-answer.remind-tags']);
+
+        $this->assertSame([true, false], $this->tagFlags()['1']);
+    }
+
+    /**
+     * @param string[] $keys
+     */
+    protected function resetSettings(array $keys): void
+    {
+        $response = $this->send(
+            $this->request('DELETE', '/api/settings', [
+                'json'            => ['keys' => $keys, 'extensionId' => 'fof-best-answer'],
+                'authenticatedAs' => 1,
+            ])
+        );
+
+        $this->assertEquals(204, $response->getStatusCode());
+    }
 }
