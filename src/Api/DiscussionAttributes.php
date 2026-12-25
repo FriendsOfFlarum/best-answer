@@ -20,6 +20,7 @@ use Flarum\Notification\Notification;
 use Flarum\Notification\NotificationSyncer;
 use Flarum\Post\Post;
 use Flarum\User\Exception\PermissionDeniedException;
+use FoF\BestAnswer\Events\BestAnswerChanged;
 use FoF\BestAnswer\Events\BestAnswerSet;
 use FoF\BestAnswer\Events\BestAnswerUnset;
 use FoF\BestAnswer\Notification\SelectBestAnswerBlueprint;
@@ -103,6 +104,7 @@ class DiscussionAttributes
 
                             $post = $discussion->bestAnswerPost;
                             $this->bus->dispatch(new BestAnswerSet($discussion, $post, $actor));
+                            $this->bus->dispatch(new BestAnswerChanged($discussion, $actor));
                         });
                     }
                     // Removing the best answer.
@@ -121,6 +123,7 @@ class DiscussionAttributes
 
                         $discussion->afterSave(function (Discussion $discussion) use ($actor, $post) {
                             $this->bus->dispatch(new BestAnswerUnset($discussion, $post, $actor));
+                            $this->bus->dispatch(new BestAnswerChanged($discussion, $actor));
                         });
                     }
 

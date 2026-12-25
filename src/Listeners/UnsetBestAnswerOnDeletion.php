@@ -18,6 +18,7 @@ use Flarum\Post\Event\Deleting as PostDeleting;
 use Flarum\Post\Post;
 use Flarum\User\Guest;
 use Flarum\User\User;
+use FoF\BestAnswer\Events\BestAnswerChanged;
 use FoF\BestAnswer\Events\BestAnswerUnset;
 use Illuminate\Contracts\Events\Dispatcher;
 
@@ -67,6 +68,7 @@ class UnsetBestAnswerOnDeletion
         $discussion->save();
 
         $this->events->dispatch(new BestAnswerUnset($discussion, $post, $actor));
+        $this->events->dispatch(new BestAnswerChanged($discussion, $actor));
     }
 
     protected function unsetForDiscussion(Discussion $discussion, User $actor): void

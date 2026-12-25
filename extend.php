@@ -30,6 +30,7 @@ use Flarum\Settings\Event\Saving as SettingsSaving;
 use Flarum\Tags\Api\Resource\TagResource;
 use Flarum\Tags\Tag;
 use Flarum\User\User;
+use FoF\BestAnswer\Events\BestAnswerChanged;
 use FoF\BestAnswer\Events\BestAnswerSet;
 use FoF\BestAnswer\Events\BestAnswerUnset;
 use FoF\BestAnswer\Mcp\BestAnswerInstructions;
@@ -177,10 +178,10 @@ return [
         ->whenExtensionEnabled('flarum-realtime', fn () => [
             (new Realtime())
                 ->broadcastModelEvent(
-                    [BestAnswerSet::class, BestAnswerUnset::class],
-                    fn (BestAnswerSet|BestAnswerUnset $event) => $event->discussion,
+                    BestAnswerChanged::class,
+                    fn (BestAnswerChanged $event) => $event->discussion,
                     // Unsets with no acting user (deletes and hides outside the API) carry a Guest, which a queued job can't restore.
-                    fn (BestAnswerSet|BestAnswerUnset $event) => $event->actor->isGuest() ? null : $event->actor,
+                    fn (BestAnswerChanged $event) => $event->actor->isGuest() ? null : $event->actor,
                     'bestAnswerEvent'
                 ),
         ]),
